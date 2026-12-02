@@ -26,9 +26,19 @@ tools/prepare_map.py  trims full-size downloads into small files for a map folde
 
 ## Putting it online (GitHub Pages)
 
-1. Create a new repository on GitHub and upload everything in this folder (keep the folder structure, including the empty `.nojekyll` file).
-2. In the repository, open **Settings > Pages**, set the source to the `main` branch and the root folder, and save.
-3. After a minute the app is live at `https://<your-user-name>.github.io/<repository-name>/`.
+The site is published by two GitHub Actions workflows in `.github/workflows/`, which write to a `gh-pages` branch that GitHub Pages serves:
+
+- `deploy-live.yml`: every push to `main` copies the app to the top of `gh-pages`. This is the live site, at `https://<your-user-name>.github.io/<repository-name>/`.
+- `pr-preview.yml`: every pull request gets its own copy at `.../pr-preview/pr-<number>/`, updated on each push and deleted when the pull request closes. A comment on the pull request links to it.
+
+Don't edit the `gh-pages` branch by hand; the workflows overwrite it.
+
+One-time setup for a new copy of the repository:
+
+1. Upload everything in this folder to a new GitHub repository (keep the folder structure, including the empty `.nojekyll` file and the `.github` folder).
+2. Open the **Actions** tab, choose **Deploy live site**, and click **Run workflow**. This creates the `gh-pages` branch.
+3. Open **Settings > Pages**, set the source to **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`, and save.
+4. Under **Settings > Actions > General > Workflow permissions**, choose **Read and write permissions** and save.
 
 A link like `.../?map=ephraim` opens the app with that map already loaded, which is handy for students.
 

@@ -1,0 +1,39 @@
+# Pull request previews.
+# Each pull request is published to .../pr-preview/pr-<number>/ on the gh-pages
+# branch, updated on every push to the PR, and removed when the PR is closed or
+# merged. The action posts (and keeps updating) a comment on the PR with the link.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write # push the preview to gh-pages
+  pull-requests: write # post the preview link as a PR comment
+
+# One run at a time per pull request.
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the site files
+        if: github.event.action != 'closed'
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
+          touch _site/.nojekyll
+
+      - name: Deploy or remove the preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: _site
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto # deploy on open/push, remove on close

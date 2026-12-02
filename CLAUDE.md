@@ -1,6 +1,6 @@
 # Geologic Map to 3D Block Model
 
-Browser app for college geology teaching: drapes a geologic map over a DEM and builds a 3D block model (fault surfaces, stratigraphy fitted around faults, cross sections, misfit checks). Hosted on GitHub Pages. The owner teaches geology; explain geologic and modeling choices plainly and ask before changing geologic assumptions.
+Browser app for college geology teaching: drapes a geologic map over a DEM and builds a 3D block model (fault surfaces, stratigraphy fitted around faults, cross sections, misfit checks). Hosted on GitHub Pages from the `gh-pages` branch, which is written by workflows in `.github/workflows/` (live site from `main`, pull request previews under `pr-preview/pr-N/`). Keep all paths in the app relative so previews work in a subfolder. The owner teaches geology; explain geologic and modeling choices plainly and ask before changing geologic assumptions.
 
 ## How the code is organized
 
