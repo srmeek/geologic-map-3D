@@ -19,9 +19,17 @@ Browser app for college geology teaching: drapes a geologic map over a DEM and b
 - `06-diagnostics.js`: input data in 3D, surface table, modeled bedrock and misfit maps.
 - `07-model-settings.js`, `09-colors.js`, `10-subsurface.js`, `08-dem-tiles.js`, `11-library.js`: as named.
 
+## Deployment and workflow
+
+- `.github/workflows/deploy-live.yml`: on push to `main`, copies the repo (minus `.git`, `.github`) to the root of `gh-pages` with JamesIves/github-pages-deploy-action, `clean-exclude: pr-preview/`, `force: false`. Settings > Pages serves `gh-pages` / root. Live URL: https://srmeek.github.io/geologic-map-3D/
+- `.github/workflows/pr-preview.yml`: rossjrw/pr-preview-action@v1 publishes each PR to `gh-pages/pr-preview/pr-N/`, posts a sticky comment with the link, and removes it on close. Neither workflow force-pushes, so a live deploy and a preview can run at the same time.
+- Never edit `gh-pages` directly. Never commit straight to `main`: work on a branch, push it, and open a pull request so the owner can try the preview before merging. The owner works through GitHub's website, not git commands; give step-by-step website instructions and offer to open the PR.
+- The Claude GitHub App is installed on the repository, so pushes and `gh api` calls (PRs, comments, Actions runs, `git/trees/gh-pages`) work from cloud sessions. Repository Settings and the Pages API are not reachable from a session; describe those changes for the owner to click through.
+- Known nit: a closed preview leaves `pr-preview/pr-N/.nojekyll` behind because the preview workflow adds that file. Harmless (the root `.nojekyll` covers previews); drop the `touch _site/.nojekyll` line from `pr-preview.yml` to stop it.
+
 ## Testing
 
-Run `python3 -m http.server 8000` in the repository root and open http://localhost:8000 (fetch does not work from file://). The Ephraim map is in the Map library menu. There are no automated tests; check the browser console and the behavior in the page.
+Run `python3 -m http.server 8000` in the repository root and open http://localhost:8000 (fetch does not work from file://). The Ephraim map is in the Map library menu. There are no automated tests; check the browser console and the behavior in the page, and for anything visual have the owner try the PR preview link.
 
 ## Open items
 
