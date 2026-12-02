@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geologic Map to 3D Block Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Map on Terrain</h1>
+    <p class="lede">Drape a geologic map over real topography and build a 3D block model of the geology beneath it.</p>
+    <div id="lib-box" hidden style="margin:-6px 0 18px">
+      <div class="field" style="margin-top:0"><label for="lib-sel">Map library</label><select id="lib-sel"></select></div>
+      <div class="row"><button class="btn" id="lib-load">Load this map</button></div>
+      <div class="msg" id="lib-msg"></div>
+      <p class="hint" style="margin-top:8px">Or load your own files in the steps below.</p>
+    </div>
+
+    <section class="step" id="step-dem">
+      <div class="num">1</div>
+      <div>
+        <h2>Elevation</h2>
+        <p class="hint">A GeoTIFF elevation model, such as a USGS 3DEP 1/3 arc-second (about 10 m) tile from the National Map downloader.</p>
+        <label class="file">Load DEM<input type="file" id="dem-file" accept=".tif,.tiff,image/tiff" multiple></label>
+        <div class="row" style="margin-top:8px"><button class="link" id="find-tiles">Which DEM tiles do I need?</button></div>
+        <div id="dem-tiles"></div>
+        <div id="dem-info"></div>
+      </div>
+    </section>
+
+    <section class="step" id="step-map">
+      <div class="num">2</div>
+      <div>
+        <h2>Geologic map</h2>
+        <p class="hint">A georeferenced GeoTIFF lands in place automatically. A PNG or JPG scan needs a few control points. For a PDF, export the page as PNG first.</p>
+        <label class="file">Load map<input type="file" id="map-file" accept=".tif,.tiff,.png,.jpg,.jpeg,.webp,image/*"></label>
+        <div id="map-info"></div>
+        <div style="margin-top:16px">
+          <p class="hint">Or load the map’s GIS data: a zipped shapefile package (like the GIS download for a UGS map), or the .shp, .dbf, and .prj files selected together.</p>
+          <label class="file">Load GIS data<input type="file" id="gis-file" accept=".zip,.shp,.dbf,.prj,.shx,.cpg" multiple></label>
+          <div id="gis-info"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-units">
+      <div class="num">3</div>
+      <div>
+        <h2>Units and contacts</h2>
+        <p class="hint">Click each unit’s color on the map, put the units in stratigraphic order, and the app traces the contacts between them.</p>
+        <button class="btn ghost" id="open-units" disabled>Define map units</button>
+        <div id="units-info"></div>
+        <div class="field"><label for="display">Show on terrain</label>
+          <select id="display" disabled><option value="map">Original map</option><option value="units">Classified units</option><option value="contacts">Original map with traced contacts</option></select></div>
+      </div>
+    </section>
+
+    <section class="step" id="step-faults">
+      <div class="num">4</div>
+      <div>
+        <h2>Faults</h2>
+        <p class="hint">Mapped fault traces are joined into faults and extended down to the base of the block, dipping toward the downthrown side. Click a fault in the 3D view to check or change it.</p>
+        <div id="faults-info"><p class="hint" style="margin:0">Load GIS data with faults in step 2.</p></div>
+      </div>
+    </section>
+
+    <section class="step" id="step-model">
+      <div class="num">5</div>
+      <div>
+        <h2>Geologic model</h2>
+        <div id="model-info"><p class="hint" style="margin:0">Load GIS data in step 2 to build a model.</p></div>
+      </div>
+    </section>
+
+    <section class="step" id="step-view">
+      <div class="num">6</div>
+      <div>
+        <h2>View</h2>
+        <div class="field" style="margin-top:4px"><label for="area">Terrain area</label>
+          <select id="area"><option value="sheet" selected>Match the map sheet</option><option value="border">Inside the map border only</option><option value="sheet-border">Whole sheet, terrain inside the border</option><option value="dem">Whole DEM</option></select></div>
+        <div id="border-box" hidden>
+          <p class="hint" style="margin-top:8px">Enter the latitude and longitude of the map’s border, which published maps print at the corners. Or fill them in from the quadrangle under the map.</p>
+          <div class="pt-grid">
+            <input type="text" id="b-n" placeholder="North latitude" aria-label="North latitude">
+            <input type="text" id="b-s" placeholder="South latitude" aria-label="South latitude">
+            <input type="text" id="b-w" placeholder="West longitude" aria-label="West longitude">
+            <input type="text" id="b-e" placeholder="East longitude" aria-label="East longitude">
+          </div>
+          <div class="field"><label for="b-size">Quadrangle size</label>
+            <select id="b-size"><option value="0.125,0.125">7.5′ (1:24,000)</option><option value="0.25,0.25">15′ (1:62,500)</option><option value="1,0.5">30′ × 60′ (1:100,000)</option><option value="2,1">1° × 2° (1:250,000)</option></select></div>
+          <div class="row"><button class="btn ghost" id="b-snap">Fill from quadrangle</button><button class="btn" id="b-apply">Trim to border</button></div>
+          <div class="msg" id="b-msg"></div>
+        </div>
+        <div class="range"><span>Vertical exaggeration</span><output id="ve-out">1×</output>
+          <input type="range" id="ve" min="1" max="6" step="0.5" value="1"></div>
+        <label class="check"><input type="checkbox" id="shade" checked> Hillshade lighting</label>
+        <label class="check"><input type="checkbox" id="sides" checked> Show block sides</label>
+        <div class="range"><span>Terrain opacity</span><output id="t-op-out">100%</output>
+          <input type="range" id="t-op" min="0.1" max="1" step="0.05" value="1"></div>
+        <div class="field"><label for="detail">Terrain detail</label>
+          <select id="detail"><option value="250">Draft (fast)</option><option value="450" selected>Standard</option><option value="700">Fine</option></select></div>
+        <div class="row"><button class="btn ghost" id="reset-view">Reset view</button>
+          <button class="link" id="to-demo" hidden>Clear data and show demo</button></div>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewport"></div>
+    <div class="banner" id="banner"><span>Showing demo terrain with dipping beds. Load a DEM and a map to see a real area.</span></div>
+    <div class="compass" aria-hidden="true"><svg viewBox="-26 -26 52 52"><g id="needle">
+      <circle r="22" fill="color-mix(in srgb, var(--panel) 85%, transparent)" stroke="var(--line)"/>
+      <path d="M0 -17 L6 4 L0 0 L-6 4 Z" fill="var(--accent)"/><path d="M0 17 L6 4 L0 0 L-6 4 Z" fill="var(--muted)" opacity=".5"/>
+      <text y="-8" x="0" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)" transform="translate(0,-14)">N</text></g></svg></div>
+    <div class="readout" id="readout"></div>
+    <div class="sec2d" id="sec2d" hidden><div class="sec2d-head"><span id="sec2d-title">Cross section</span><button class="link" id="sec2d-close">Close</button></div><canvas id="sec2d-c"></canvas></div>
+    <div class="busy" id="busy">Working…</div>
+  </main>
+</div>
+
+<div class="modal" id="geo-modal" role="dialog" aria-modal="true" aria-labelledby="geo-title">
+  <div class="stage" id="geo-stage"><canvas id="geo-canvas"></canvas>
+    <div class="tip">Scroll to zoom, drag to pan, click to place the selected point.</div></div>
+  <div class="gpanel">
+    <h2 id="geo-title">Place the map image</h2>
+    <p class="hint">Click known points on the scan, usually the four corners of the map border, and enter their coordinates. Three or more points give the best fit.</p>
+    <div class="field"><label for="cp-sys">Coordinates I’ll enter</label>
+      <select id="cp-sys"><option value="geo">Latitude and longitude</option><option value="dem">Same system as the DEM (for example UTM meters)</option></select></div>
+    <details id="quad-box" open>
+      <summary>Fill in quadrangle corners</summary>
+      <p class="hint" style="margin-top:6px">Most published quadrangles print the latitude and longitude of each corner. Enter the southeast corner, then click the four corners in order.</p>
+      <div class="pt-grid">
+        <input type="text" id="q-lat" placeholder="SE latitude, e.g. 39°07′30″">
+        <input type="text" id="q-lon" placeholder="SE longitude, e.g. 111°45′W">
+      </div>
+      <div class="field"><label for="q-size">Map size</label>
+        <select id="q-size"><option value="0.125,0.125">7.5′ quadrangle (1:24,000)</option><option value="0.25,0.25">15′ quadrangle (1:62,500)</option>
+          <option value="1,0.5">30′ × 60′ (1:100,000)</option><option value="2,1">1° × 2° (1:250,000)</option></select></div>
+      <div class="row"><button class="btn ghost" id="q-make">Create corner points</button></div>
+    </details>
+    <div class="row"><button class="btn ghost" id="cp-add">Add point</button><button class="link" id="cp-clear">Remove all points</button></div>
+    <div class="pts" id="cp-list"></div>
+    <div class="msg" id="fit-msg"></div>
+    <label class="check"><input type="checkbox" id="cp-crop" checked> Trim terrain to the area inside the points</label>
+    <div class="foot"><button class="btn" id="geo-done">Drape map</button><button class="btn ghost" id="geo-cancel">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="units-modal" role="dialog" aria-modal="true" aria-labelledby="units-title">
+  <div class="stage" id="u-stage"><canvas id="u-canvas"></canvas>
+    <div class="toolbar">
+      <button class="seg" id="u-mode-pick" aria-pressed="true">Pick colors</button>
+      <button class="seg" id="u-mode-paint" aria-pressed="false">Paint fixes</button>
+      <label id="u-brush-wrap" hidden>Brush <input type="range" id="u-brush" min="4" max="60" value="14"></label>
+    </div>
+    <div class="tip" id="u-tip"></div></div>
+  <div class="gpanel">
+    <h2 id="units-title">Map units</h2>
+    <p class="hint" id="u-region"></p>
+    <p class="hint">Click inside a unit, or on its legend swatch, to add it. To give a unit more color samples (faded, patterned, or lumped units), select it in the list first, then click.</p>
+    <div class="ulist" id="u-list"></div>
+    <div class="range"><span>Color tolerance</span><output id="u-tol-out">20</output>
+      <input type="range" id="u-tol" min="6" max="50" step="1" value="20"></div>
+    <div class="field"><label for="u-clean">Cleanup of linework, labels, and specks</label>
+      <select id="u-clean"><option value="0">None</option><option value="1">Light</option><option value="2" selected>Medium</option><option value="3">Strong</option></select></div>
+    <div class="row"><button class="btn" id="u-run">Classify map</button></div>
+    <div class="msg" id="u-msg"></div>
+    <div class="field"><label for="u-show">Preview</label>
+      <select id="u-show"><option value="units">Classified units</option><option value="contacts">Contacts over the map</option><option value="map">Original map</option></select></div>
+    <div class="range"><span>Preview opacity</span><output id="u-alpha-out">80%</output>
+      <input type="range" id="u-alpha" min="0" max="1" step="0.05" value="0.8"></div>
+    <details><summary>Contacts found</summary><div id="u-contacts"></div></details>
+    <div class="foot"><button class="btn" id="u-done">Show on terrain</button><button class="btn ghost" id="u-close">Close</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.9.2/dist/proj4.js"></script>
+<script src="js/01-terrain.js"></script>
+<script src="js/02-image-units.js"></script>
+<script src="js/03-gis.js"></script>
+<script src="js/04-faults.js"></script>
+<script src="js/05-model.js"></script>
+<script src="js/06-diagnostics.js"></script>
+
+<script src="js/07-model-settings.js"></script>
+
+<script src="js/08-dem-tiles.js"></script>
+
+<script src="js/09-colors.js"></script>
+
+<script src="js/10-subsurface.js"></script>
+
+<script src="js/11-library.js"></script>
+
+</body>
+</html>
