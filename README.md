@@ -10,7 +10,7 @@ css/app.css           styles
 js/                   app code, loaded in numbered order
   01-terrain.js         DEM loading, map draping, georeferencing, 3D view
   02-image-units.js     tracing units and contacts from a map image (maps without GIS data)
-  03-gis.js             reading shapefiles; drawing the GIS geology
+  03-gis.js             reading shape files; drawing the GIS geology
   04-faults.js          joining fault traces and building fault surfaces
   05-model.js           the implicit stratigraphic model, block sides, cross sections
   06-diagnostics.js     input data in 3D, misfit map, surface table
