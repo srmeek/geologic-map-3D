@@ -40,6 +40,20 @@ One-time setup for a new copy of the repository:
 3. Open **Settings > Pages**, set the source to **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`, and save.
 4. Under **Settings > Actions > General > Workflow permissions**, choose **Read and write permissions** and save.
 
+Live site: https://srmeek.github.io/geologic-map-3D/
+
+## Making changes safely (pull request previews)
+
+Changes reach the live site only when they are merged into `main`. To try a change first:
+
+1. Put the change on a new branch and open a pull request. On GitHub's website: edit a file, click **Commit changes…**, and choose **Create a new branch for this commit and start a pull request**. When Claude Code makes the change, it pushes a branch and can open the pull request for you.
+2. Within a minute or two a comment appears on the pull request with a preview link (`.../pr-preview/pr-<number>/`). Open it and try the change in the real app. Each new push to the pull request updates the preview.
+3. If it works, click **Merge pull request**. The live site updates a minute or two later and the preview is removed. If not, close the pull request without merging and nothing on the live site changes.
+
+To check on a deploy, open the **Actions** tab: a green check means it worked, a red X means it failed (click it to see the log). If the live site looks stale after a merge, reload with Ctrl+Shift+R.
+
+Pull requests from someone else's fork of the repository don't get previews, because GitHub doesn't let those runs publish.
+
 A link like `.../?map=ephraim` opens the app with that map already loaded, which is handy for students.
 
 ## Trying it on your own computer
