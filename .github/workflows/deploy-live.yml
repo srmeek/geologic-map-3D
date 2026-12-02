@@ -1,0 +1,39 @@
+# Publishes the live site.
+# Every push to main copies the app into the top level of the gh-pages branch,
+# which GitHub Pages serves. The pr-preview/ folder (pull request previews) is
+# left alone, so the live deploy never deletes a preview.
+name: Deploy live site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you rerun it from the Actions tab
+
+permissions:
+  contents: write # needed to push to the gh-pages branch
+
+# Only one live deploy at a time; a newer push to main replaces a waiting one.
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the site files
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
+          touch _site/.nojekyll
+
+      - name: Publish to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: _site
+          clean: true
+          clean-exclude: pr-preview/
+          force: false # never force-push, so a preview deploy running at the same time is not lost
